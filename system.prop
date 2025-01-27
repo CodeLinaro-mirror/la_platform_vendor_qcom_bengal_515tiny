@@ -30,11 +30,9 @@
 # OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
 # IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# Changes from Qualcomm Technologies, Inc. are provided under the following license:
-#
-# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# Changes from Qualcomm Innovation Center, Inc. are provided under the following license:
+# Copyright (c) 2025 Qualcomm Innovation Center, Inc. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
-
 #
 # system.prop for bengal
 #
@@ -137,7 +135,7 @@ persist.data.df.iwlan_mux=9
 persist.data.df.dev_name=rmnet_usb0
 
 #property to enable user to access Google WFD settings
-persist.debug.wfd.enable=1
+persist.debug.wfd.enable=0
 debug.sf.enable_hwc_vds=1
 ##property to choose between virtual/external wfd display
 persist.sys.wfd.virtual=0
@@ -189,3 +187,14 @@ qemu.hw.mainkeys=0
 
 #Expose aux camera for below packages
 vendor.camera.aux.packagelist=org.codeaurora.snapcam
+
+#Disable IOP
+ro.vendor.qti.sys.fw.bg_apps_limit=4
+vendor.iop.enable_uxe=0
+vendor.perf.iop_v3.enable=false
+persist.rcs.supported=0
+vendor.perf.workloadclassifier.enable=false
+
+#Disable rounded corner
+debug.disable_screen_decorations=1
+vendor.display.disable_rounded_corner=1
