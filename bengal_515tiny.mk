@@ -35,6 +35,20 @@ PRODUCT_SHIPPING_API_LEVEL := $(SHIPPING_API_LEVEL)
 BOARD_SHIPPING_API_LEVEL := 33
 BOARD_API_LEVEL := 33
 
+#Enable low RAM optimizations
+TARGET_QCOM_IOT_LOW_RAM := true
+TARGET_HAS_QTI_OPTIMIZATIONS := true
+TARGET_HAS_LOW_RAM := true
+
+include device/qcom/iot-feature-config/iotfeatureconfig.mk
+
+#To be moved to iot-feature-config
+ifeq ($(TARGET_QCOM_IOT_LOW_RAM), true)
+
+TARGET_TELEPHONY_DATA_ONLY := true
+
+endif
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
 # For QSSI builds, we should skip building the system image. Instead we build the
@@ -142,11 +156,21 @@ PRODUCT_SUPPORTS_VERITY := false
 ###########
 PRODUCT_PROPERTY_OVERRIDES  += \
      dalvik.vm.heapstartsize=8m \
+     dalvik.vm.heapminfree=512k
+ifeq ($(TARGET_QCOM_IOT_LOW_RAM), true)
+PRODUCT_PROPERTY_OVERRIDES  += \
+     dalvik.vm.heapsize=128m \
+     dalvik.vm.heapgrowthlimit=64m \
+     dalvik.vm.heaptargetutilization=0.85 \
+     dalvik.vm.heapmaxfree=4m
+else
+PRODUCT_PROPERTY_OVERRIDES  += \
      dalvik.vm.heapsize=256m \
      dalvik.vm.heapgrowthlimit=128m \
      dalvik.vm.heaptargetutilization=0.75 \
-     dalvik.vm.heapminfree=512k \
      dalvik.vm.heapmaxfree=8m
+endif #TARGET_QCOM_IOT_LOW_RAM
+
 # Target naming
 PRODUCT_NAME := bengal_515tiny
 PRODUCT_DEVICE := bengal_515tiny
@@ -332,9 +356,18 @@ TARGET_USES_IMAGE_GEN_TOOL := true
 KERNEL_MODULES_INSTALL := dlkm
 KERNEL_MODULES_OUT := out/target/product/$(PRODUCT_NAME)/$(KERNEL_MODULES_INSTALL)/lib/modules
 
+ifneq ($(TARGET_QCOM_IOT_LOW_RAM), true)
 # MIDI feature
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.midi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.midi.xml
+endif #TARGET_QCOM_IOT_LOW_RAM
+
+ifeq ($(TARGET_QCOM_IOT_LOW_RAM), true)
+PRODUCT_LOCALES := en_US zh_CN
+#target specific runtime prop for memory optimization
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.vendor.memopt.enable=1
+endif #TARGET_QCOM_IOT_LOW_RAM
 
 #target specific runtime prop for qspm
 PRODUCT_PROPERTY_OVERRIDES += \
@@ -343,11 +376,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 #FEATURE_OPENGLES_EXTENSION_PACK support string config file
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.opengles.aep.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.opengles.aep.xml
-
-
-# MIDI feature
-PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.software.midi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.midi.xml
 
 #Enable full treble flag
 PRODUCT_FULL_TREBLE_OVERRIDE := true
