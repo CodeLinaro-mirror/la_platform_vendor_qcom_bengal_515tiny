@@ -35,9 +35,19 @@ PRODUCT_SHIPPING_API_LEVEL := $(SHIPPING_API_LEVEL)
 BOARD_SHIPPING_API_LEVEL := 33
 BOARD_API_LEVEL := 33
 
-#QTI memory optimization flags
+#Enable low RAM optimizations
+TARGET_QCOM_IOT_LOW_RAM := true
 TARGET_HAS_QTI_OPTIMIZATIONS := true
 TARGET_HAS_LOW_RAM := true
+
+include device/qcom/iot-feature-config/iotfeatureconfig.mk
+
+#To be moved to iot-feature-config
+ifeq ($(TARGET_QCOM_IOT_LOW_RAM), true)
+
+TARGET_TELEPHONY_DATA_ONLY := true
+
+endif
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
@@ -79,9 +89,6 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_PACKAGES += fastbootd
 # Add default implementation of fastboot HAL.
 PRODUCT_PACKAGES += android.hardware.fastboot@1.1-impl-mock
-
-# diag-router
-TARGET_HAS_DIAG_ROUTER := true
 
 # f2fs utilities
 PRODUCT_PACKAGES += \
@@ -147,7 +154,7 @@ PRODUCT_SUPPORTS_VERITY := false
 PRODUCT_PROPERTY_OVERRIDES  += \
      dalvik.vm.heapstartsize=8m \
      dalvik.vm.heapminfree=512k
-ifeq ($(TARGET_HAS_QTI_OPTIMIZATIONS), true)
+ifeq ($(TARGET_QCOM_IOT_LOW_RAM), true)
 PRODUCT_PROPERTY_OVERRIDES  += \
      dalvik.vm.heapsize=128m \
      dalvik.vm.heapgrowthlimit=64m \
@@ -159,7 +166,7 @@ PRODUCT_PROPERTY_OVERRIDES  += \
      dalvik.vm.heapgrowthlimit=128m \
      dalvik.vm.heaptargetutilization=0.75 \
      dalvik.vm.heapmaxfree=8m
-endif #TARGET_HAS_QTI_OPTIMIZATIONS
+endif #TARGET_QCOM_IOT_LOW_RAM
 
 # Target naming
 PRODUCT_NAME := bengal_515tiny
@@ -346,23 +353,26 @@ TARGET_USES_IMAGE_GEN_TOOL := true
 KERNEL_MODULES_INSTALL := dlkm
 KERNEL_MODULES_OUT := out/target/product/$(PRODUCT_NAME)/$(KERNEL_MODULES_INSTALL)/lib/modules
 
+# diag-router
+TARGET_HAS_DIAG_ROUTER := true
+
+ifneq ($(TARGET_QCOM_IOT_LOW_RAM), true)
 # MIDI feature
 ifneq ($(TARGET_HAS_QTI_OPTIMIZATIONS), true)
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.midi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.midi.xml
-endif #TARGET_HAS_QTI_OPTIMIZATIONS
+endif #TARGET_QCOM_IOT_LOW_RAM
 
-ifeq ($(TARGET_HAS_QTI_OPTIMIZATIONS), true)
+ifeq ($(TARGET_QCOM_IOT_LOW_RAM), true)
 BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --set_hashtree_disabled_flag
-WIDEVINE_ENABLE := false
-ENABLE_WIDEVINE_DRM := false
-TARGET_NOT_SUPPORT_VULKAN :=true
 PRODUCT_LOCALES := en_US zh_CN
-TARGET_TELEPHONY_DATA_ONLY := true
+#disbale JIT for Low RAM target
+PRODUCT_PROPERTY_OVERRIDES += \
+    dalvik.vm.usejit=false
 #target specific runtime prop for memory optimization
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.vendor.memopt.enable=1
-endif #TARGET_HAS_QTI_OPTIMIZATIONS
+endif #TARGET_QCOM_IOT_LOW_RAM
 
 #target specific runtime prop for qspm
 PRODUCT_PROPERTY_OVERRIDES += \
