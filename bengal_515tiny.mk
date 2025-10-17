@@ -356,9 +356,8 @@ KERNEL_MODULES_OUT := out/target/product/$(PRODUCT_NAME)/$(KERNEL_MODULES_INSTAL
 # diag-router
 TARGET_HAS_DIAG_ROUTER := true
 
-ifneq ($(TARGET_QCOM_IOT_LOW_RAM), true)
 # MIDI feature
-ifneq ($(TARGET_HAS_QTI_OPTIMIZATIONS), true)
+ifneq ($(TARGET_QCOM_IOT_LOW_RAM), true)
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.midi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.midi.xml
 endif #TARGET_QCOM_IOT_LOW_RAM
