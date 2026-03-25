@@ -363,11 +363,7 @@ PRODUCT_COPY_FILES += \
 endif #TARGET_QCOM_IOT_LOW_RAM
 
 ifeq ($(TARGET_QCOM_IOT_LOW_RAM), true)
-BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --set_hashtree_disabled_flag
 PRODUCT_LOCALES := en_US zh_CN
-#disbale JIT for Low RAM target
-PRODUCT_PROPERTY_OVERRIDES += \
-    dalvik.vm.usejit=false
 #target specific runtime prop for memory optimization
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.vendor.memopt.enable=1

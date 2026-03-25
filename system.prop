@@ -187,13 +187,5 @@ qemu.hw.mainkeys=0
 #Expose aux camera for below packages
 vendor.camera.aux.packagelist=org.codeaurora.snapcam
 
-#Disable IOP
-ro.vendor.qti.sys.fw.bg_apps_limit=4
-vendor.iop.enable_uxe=0
-vendor.perf.iop_v3.enable=false
 persist.rcs.supported=0
 vendor.perf.workloadclassifier.enable=false
-
-#Disable rounded corner
-debug.disable_screen_decorations=1
-vendor.display.disable_rounded_corner=1
